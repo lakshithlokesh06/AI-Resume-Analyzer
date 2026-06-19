@@ -207,12 +207,4 @@ This project demonstrates practical knowledge of:
 * Problem Solving
 * Software Project Development
 
----
 
-## Author
-
-Lakshith S Lokesh
-
-BCA (Data Analytics)
-
-Jain Deemed-to-be University, Bengaluru
