@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Your resume analysis results and extracted text.">
+    <title>Analysis Results | AI Resume Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <div class="container py-4 py-md-5">
+            <nav class="brand-bar mb-5" aria-label="Primary navigation">
+                <a class="brand" href="{{ url_for('index') }}">
+                    <span class="brand-mark" aria-hidden="true">AI</span>
+                    <span>Resume Analyzer</span>
+                </a>
+                <span class="version-badge">Version 1.0</span>
+            </nav>
+
+            <header class="result-header mb-4 mb-md-5">
+                <span class="eyebrow">Analysis complete</span>
+                <h1 class="result-title mt-3">Your resume report</h1>
+                <p class="text-secondary mb-0">
+                    Results for <strong class="text-dark">{{ filename }}</strong>
+                </p>
+            </header>
+
+            <section class="score-card mb-4" aria-label="Resume score">
+                <div class="row align-items-center g-4">
+                    <div class="col-md-auto">
+                        <div
+                            class="score-ring"
+                            style="--score: {{ scoring.score }};"
+                            role="img"
+                            aria-label="Resume score: {{ scoring.score }} out of 100"
+                        >
+                            <div class="score-ring-inner">
+                                <strong>{{ scoring.score }}</strong>
+                                <span>/ 100</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <span class="eyebrow">Resume score</span>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                            <h2 class="h3 fw-bold mb-0">{{ scoring.category }}</h2>
+                            <span class="score-category">{{ scoring.score }} points</span>
+                        </div>
+                        <p class="text-secondary mt-3 mb-3">
+                            Your score is based on contact details, key resume sections,
+                            and overall content length.
+                        </p>
+                        <div
+                            class="progress score-progress"
+                            role="progressbar"
+                            aria-label="Resume scoring progress"
+                            aria-valuenow="{{ scoring.score }}"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                        >
+                            <div class="progress-bar" style="width: {{ scoring.score }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="row g-4 mb-4" aria-label="Resume statistics">
+                <div class="col-sm-6">
+                    <div class="stat-card">
+                        <span class="stat-label">Total words</span>
+                        <strong class="stat-value">{{ "{:,}".format(word_count) }}</strong>
+                        <span class="stat-caption">Words detected in your resume</span>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="stat-card">
+                        <span class="stat-label">Total characters</span>
+                        <strong class="stat-value">{{ "{:,}".format(character_count) }}</strong>
+                        <span class="stat-caption">Including spaces and punctuation</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="score-card mb-4" aria-label="Data Analyst job match">
+                <div class="row align-items-center g-4">
+                    <div class="col-md-auto">
+                        <div
+                            class="score-ring"
+                            style="--score: {{ job_match.match_percentage }};"
+                            role="img"
+                            aria-label="Data Analyst match: {{ job_match.match_percentage }} percent"
+                        >
+                            <div class="score-ring-inner">
+                                <strong>{{ job_match.match_percentage }}</strong>
+                                <span>%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <span class="eyebrow">Job match · {{ job_match.role }}</span>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                            <h2 class="h3 fw-bold mb-0">{{ job_match.category }}</h2>
+                            <span class="score-category">
+                                {{ job_match.matched_skills|length }}/{{ job_match.required_skill_count }} required skills
+                            </span>
+                        </div>
+                        <p class="text-secondary mt-3 mb-3">
+                            Match percentage is based on the required skills detected
+                            in your resume for a Data Analyst role.
+                        </p>
+                        <div
+                            class="progress score-progress"
+                            role="progressbar"
+                            aria-label="Data Analyst skill match"
+                            aria-valuenow="{{ job_match.match_percentage }}"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                        >
+                            <div class="progress-bar" style="width: {{ job_match.match_percentage }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="row g-4 mb-4" aria-label="Skill dashboard">
+                <div class="col-sm-6">
+                    <div class="stat-card">
+                        <span class="stat-label">Match percentage</span>
+                        <strong class="stat-value">{{ job_match.match_percentage }}%</strong>
+                        <span class="stat-caption">Data Analyst role alignment</span>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="stat-card">
+                        <span class="stat-label">Total skills detected</span>
+                        <strong class="stat-value">{{ job_match.total_skills_detected }}</strong>
+                        <span class="stat-caption">Recognized skills across your resume</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="row g-4 mb-4" aria-label="Skill gap analysis">
+                <div class="col-lg-6">
+                    <div class="recommendation-card h-100">
+                        <div class="recommendation-header">
+                            <div>
+                                <span class="eyebrow">Skill inventory</span>
+                                <h2 class="h4 fw-bold mt-2 mb-0">Skills found</h2>
+                            </div>
+                            <span class="count-badge">{{ job_match.total_skills_detected }}</span>
+                        </div>
+                        <div class="recommendation-body">
+                            {% if job_match.skills_found %}
+                                <div class="skill-tags">
+                                    {% for skill in job_match.skills_found %}
+                                        <span class="skill-tag found-skill">{{ skill }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="empty-state">
+                                    <span class="list-icon missing-icon" aria-hidden="true">!</span>
+                                    No skills from the current database were detected.
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="recommendation-card h-100">
+                        <div class="recommendation-header">
+                            <div>
+                                <span class="eyebrow">Skill gap analysis</span>
+                                <h2 class="h4 fw-bold mt-2 mb-0">Missing skills</h2>
+                            </div>
+                            <span class="count-badge">{{ job_match.missing_skills|length }}</span>
+                        </div>
+                        <div class="recommendation-body">
+                            {% if job_match.missing_skills %}
+                                <div class="skill-tags">
+                                    {% for skill in job_match.missing_skills %}
+                                        <span class="skill-tag missing-skill">{{ skill }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="empty-state">
+                                    <span class="list-icon complete-icon" aria-hidden="true">✓</span>
+                                    All required Data Analyst skills were detected.
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="recommendation-card mb-4" aria-label="Skill recommendations">
+                <div class="recommendation-header">
+                    <div>
+                        <span class="eyebrow">Targeted learning</span>
+                        <h2 class="h4 fw-bold mt-2 mb-0">Skill recommendations</h2>
+                    </div>
+                </div>
+                <div class="recommendation-body">
+                    <ul class="recommendation-list suggestion-list">
+                        {% for recommendation in job_match.recommendations %}
+                            <li>
+                                <span class="list-icon suggestion-icon" aria-hidden="true">→</span>
+                                <span>{{ recommendation }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </section>
+
+            <section class="row g-4 mb-4" aria-label="Resume recommendations">
+                <div class="col-lg-5">
+                    <div class="recommendation-card h-100">
+                        <div class="recommendation-header">
+                            <div>
+                                <span class="eyebrow">Coverage check</span>
+                                <h2 class="h4 fw-bold mt-2 mb-0">Missing sections</h2>
+                            </div>
+                            <span class="count-badge">{{ scoring.missing_sections|length }}</span>
+                        </div>
+                        <div class="recommendation-body">
+                            {% if scoring.missing_sections %}
+                                <ul class="recommendation-list">
+                                    {% for section in scoring.missing_sections %}
+                                        <li>
+                                            <span class="list-icon missing-icon" aria-hidden="true">!</span>
+                                            {{ section }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <div class="empty-state">
+                                    <span class="list-icon complete-icon" aria-hidden="true">✓</span>
+                                    All key sections were detected.
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="recommendation-card h-100">
+                        <div class="recommendation-header">
+                            <div>
+                                <span class="eyebrow">Next steps</span>
+                                <h2 class="h4 fw-bold mt-2 mb-0">Improvement suggestions</h2>
+                            </div>
+                        </div>
+                        <div class="recommendation-body">
+                            <ul class="recommendation-list suggestion-list">
+                                {% for suggestion in scoring.suggestions %}
+                                    <li>
+                                        <span class="list-icon suggestion-icon" aria-hidden="true">→</span>
+                                        <span>{{ suggestion }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-card">
+                <div class="content-card-header">
+                    <div>
+                        <span class="eyebrow">Document content</span>
+                        <h2 class="h4 fw-bold mt-2 mb-0">Extracted text</h2>
+                    </div>
+                    <span class="status-pill">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        Ready
+                    </span>
+                </div>
+                <div class="extracted-text">{{ extracted_text }}</div>
+            </section>
+
+            <div class="d-flex justify-content-center mt-4 mt-md-5">
+                <a class="btn btn-primary btn-lg px-4" href="{{ url_for('index') }}">
+                    ← Upload another resume
+                </a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
